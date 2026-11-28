@@ -3,7 +3,7 @@
 An ASI mod for **Need for Speed: ProStreet** (v1.1) that streamlines Drag, Wheelie, and Drift events from 3 attempts down to **1 attempt** without breaking pre-race cameras, car spawns, opponent AI, or starting lights.
 
 ## Features
-- **1-Attempt Drag, Wheelie & Drift:** Completes multi-heat events right after the first run while preserving rewards, points, and career stats.
+- **1-Attempt Drag & Drift:** Completes multi-heat events right after the first run while preserving rewards, points, and career stats.
 - **UI Adjustments (`ChangeUIElements`):**
   - **Race Day Hub:** Visually replaces `3` with `1` in event cards and lists.
   - **Post-Race Results:** Hides `Run 1`, `Run 2`, and `Run 3` columns, keeping only the **Best** result column.
