@@ -7,7 +7,7 @@ A speedrun-focused ASI plugin for **Need for Speed: ProStreet** (v1.1) that limi
 - **100% Stage 4 Drops:** Sets Stage 4 drop rate to 100% in all eligible tiers (Battle Machine and React Team Sessions remain untouched).
 - **UI Adjustments:** Updates Race Day Hubs, post-race results tables, and pre-race banners to match single-attempt events.
 
-### `GuaranteedS4` Tier Coverage
+### Guaranteed S4 Tier Coverage
 - **100% Stage 4 (Modified):**
   - **Super Promotion** *(vanilla: 15%)*
   - **Showdown:** Chicago *(5%)*, Autopolis *(25%)*, Autobahnring *(35%)*
