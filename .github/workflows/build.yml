@@ -1,43 +1,57 @@
-name: Build NFSProStreet.FastStreet ASI
+name: Build statsEdps (Win32 x86)
 
 on:
   push:
-    branches: [ "**" ]
-    tags: [ "v*" ]
+    branches: [ main, master ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  build-win32:
     runs-on: windows-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Setup MSVC x86
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x86
-
-      - name: Compile ASI
-        shell: cmd
-        run: |
-          cl /nologo /O2 /MT /LD /EHsc dllmain.cpp /Fe:NFSProStreet.FastStreet.asi /link /DYNAMICBASE:NO /OPT:REF /OPT:ICF
-
-      - name: Pack Release ZIP
+      - name: Configure CMake (Win32 / x86, static CRT)
         shell: pwsh
         run: |
-          Compress-Archive -Path "NFSProStreet.FastStreet.asi", "NFSProStreet.FastStreet.ini" -DestinationPath "NFSProStreet.FastStreet.zip" -Force
+          cmake -B build -A Win32 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
 
-      - name: Upload ASI Artifact
+      - name: Build Release (statsEdps.exe + statsEdps.asi)
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel
+
+      - name: Package output files
+        shell: pwsh
+        run: |
+          Write-Host "Files in build\Release:"
+          Get-ChildItem build\Release
+
+          New-Item -ItemType Directory -Force -Path dist\scripts | Out-Null
+          Copy-Item build\Release\statsEdps.exe dist\statsEdps.exe -Force
+
+          if (Test-Path build\Release\statsEdps.asi) {
+            Copy-Item build\Release\statsEdps.asi dist\scripts\statsEdps.asi -Force
+          } elseif (Test-Path build\Release\statsEdps_hooks.dll) {
+            Write-Host "Note: renaming build\Release\statsEdps_hooks.dll -> dist\scripts\statsEdps.asi"
+            Copy-Item build\Release\statsEdps_hooks.dll dist\scripts\statsEdps.asi -Force
+          } else {
+            Write-Error "Neither statsEdps.asi nor statsEdps_hooks.dll was found in build\Release!"
+            exit 1
+          }
+
+          Get-ChildItem -Recurse dist
+
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NFSProStreet.FastStreet
-          path: NFSProStreet.FastStreet.zip
-
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: NFSProStreet.FastStreet.zip
+          name: statsEdps-win32
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
