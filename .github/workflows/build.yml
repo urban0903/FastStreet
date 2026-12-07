@@ -1,57 +1,37 @@
-name: Build statsEdps (Win32 x86)
+name: Build NFSProStreet.FastStreet ASI
 
 on:
   push:
-    branches: [ main, master ]
-  pull_request:
+    branches: [ "**" ]
+    tags: [ "v*" ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build-win32:
+  build:
     runs-on: windows-latest
+@@ -20,10 +25,19 @@
+        run: |
+          cl /nologo /O2 /MT /LD /EHsc dllmain.cpp /Fe:NFSProStreet.FastStreet.asi /link /DYNAMICBASE:NO /OPT:REF /OPT:ICF
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Configure CMake (Win32 / x86, static CRT)
+      - name: Pack Release ZIP
         shell: pwsh
         run: |
-          cmake -B build -A Win32 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          Compress-Archive -Path "NFSProStreet.FastStreet.asi", "NFSProStreet.FastStreet.ini" -DestinationPath "NFSProStreet.FastStreet.zip" -Force
 
-      - name: Build Release (statsEdps.exe + statsEdps.asi)
-        shell: pwsh
-        run: |
-          cmake --build build --config Release --parallel
-
-      - name: Package output files
-        shell: pwsh
-        run: |
-          Write-Host "Files in build\Release:"
-          Get-ChildItem build\Release
-
-          New-Item -ItemType Directory -Force -Path dist\scripts | Out-Null
-          Copy-Item build\Release\statsEdps.exe dist\statsEdps.exe -Force
-
-          if (Test-Path build\Release\statsEdps.asi) {
-            Copy-Item build\Release\statsEdps.asi dist\scripts\statsEdps.asi -Force
-          } elseif (Test-Path build\Release\statsEdps_hooks.dll) {
-            Write-Host "Note: renaming build\Release\statsEdps_hooks.dll -> dist\scripts\statsEdps.asi"
-            Copy-Item build\Release\statsEdps_hooks.dll dist\scripts\statsEdps.asi -Force
-          } else {
-            Write-Error "Neither statsEdps.asi nor statsEdps_hooks.dll was found in build\Release!"
-            exit 1
-          }
-
-          Get-ChildItem -Recurse dist
-
-      - name: Upload build artifact
+      - name: Upload ASI Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: statsEdps-win32
-          path: dist/
-          if-no-files-found: error
-          retention-days: 30
+          name: NFSProStreet.FastStreet
+          path: |
+            NFSProStreet.FastStreet.asi
+            NFSProStreet.FastStreet.ini
+          path: NFSProStreet.FastStreet.zip
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: NFSProStreet.FastStreet.zip
